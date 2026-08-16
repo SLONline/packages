@@ -58,6 +58,10 @@
                                     {% if remote.enabled %}
                                     <a class="btn btn-default" href="{{ path('manage_remote_sync', { id: remote.id }) }}"><i class="fa fa-refresh"></i> Sync</a>
                                     {% endif %}
+                                    <form class="btn-group delete-form" method="post" action="{{ path('manage_remote_delete', { id: remote.id }) }}"
+                                          data-confirm="Delete the remote &quot;{{ remote.name }}&quot; and all of its packages from the database? Their webhooks will be removed from the remote host. This cannot be undone.">
+                                        <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Delete</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -82,6 +86,10 @@
             "stateSave": true,
             "drawCallback": window.fixContainerHeights,
             "order": [[1, 'desc'], [0, 'asc']]
+        });
+
+        $(document).on('submit', '.delete-form', function() {
+            return window.confirm($(this).data('confirm'));
         });
     });
 

@@ -40,6 +40,7 @@
 
             <div class="box-footer">
                 <button class="btn btn-primary" type="submit">Update Remote</button>
+                <button class="btn btn-danger pull-right delete-trigger" type="button" data-target="#remote-delete-form"><i class="fa fa-trash"></i> Delete Remote</button>
             </div>
         </div>
     </div>
@@ -50,6 +51,8 @@
     {% endfor %}
 </div>
 </form>
+<form id="remote-delete-form" method="post" action="{{ path('manage_remote_delete', { id: remote.id }) }}"
+      data-confirm="Delete the remote &quot;{{ remote.name }}&quot; and all of its packages from the database? Their webhooks will be removed from the remote host. This cannot be undone."></form>
 {% endblock %}
 
 {% block javascripts %}
@@ -60,6 +63,12 @@
                 e.stopPropagation();
                 $(document.getElementById('whats-this-text')).slideDown('fast');
                 $(this).hide();
+            })
+            $('.delete-trigger').on('click', function() {
+                var $form = $($(this).data('target'));
+                if (window.confirm($form.data('confirm'))) {
+                    $form.get(0).submit();
+                }
             })
         })
     </script>

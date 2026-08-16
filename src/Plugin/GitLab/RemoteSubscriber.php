@@ -45,7 +45,21 @@ class RemoteSubscriber implements EventSubscriberInterface
     {
         return [
             Events::REMOTE_DISABLE => ['onDisableRemote', 255],
+            Events::REMOTE_DELETE  => ['onDeleteRemote', 255],
         ];
+    }
+
+    /**
+     * @param RemoteEvent $event
+     */
+    public function onDeleteRemote(RemoteEvent $event)
+    {
+        $config = $this->entityManager->getRepository('Terramar\Packages\Plugin\GitLab\RemoteConfiguration')
+            ->findOneBy(['remote' => $event->getRemote()]);
+
+        if ($config) {
+            $this->entityManager->remove($config);
+        }
     }
 
     /**

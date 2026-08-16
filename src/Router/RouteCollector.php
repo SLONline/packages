@@ -50,6 +50,8 @@ class RouteCollector extends BaseCollector
             'Terramar\Packages\Controller\PackageController::updateAction', ['POST']);
         $this->map('/manage/package/{id}/toggle', 'manage_package_toggle',
             'Terramar\Packages\Controller\PackageController::toggleAction');
+        $this->map('/manage/package/{id}/delete', 'manage_package_delete',
+            'Terramar\Packages\Controller\PackageController::deleteAction', ['POST']);
 
         $this->map('/manage/remotes', 'manage_remotes', 'Terramar\Packages\Controller\RemoteController::indexAction');
         $this->map('/manage/remote/new', 'manage_remote_new',
@@ -62,6 +64,8 @@ class RouteCollector extends BaseCollector
             'Terramar\Packages\Controller\RemoteController::updateAction', ['POST']);
         $this->map('/manage/remote/{id}/sync', 'manage_remote_sync',
             'Terramar\Packages\Controller\RemoteController::syncAction');
+        $this->map('/manage/remote/{id}/delete', 'manage_remote_delete',
+            'Terramar\Packages\Controller\RemoteController::deleteAction', ['POST']);
 
         foreach ($this->plugins as $plugin) {
             $plugin->collect($this);

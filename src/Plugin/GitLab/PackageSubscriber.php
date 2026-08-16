@@ -47,6 +47,7 @@ class PackageSubscriber implements EventSubscriberInterface
             Events::PACKAGE_CREATE  => ['onCreatePackage', 255],
             Events::PACKAGE_ENABLE  => ['onEnablePackage', 255],
             Events::PACKAGE_DISABLE => ['onDisablePackage', 255],
+            Events::PACKAGE_DELETE  => ['onDeletePackage', 255],
         ];
     }
 
@@ -65,6 +66,19 @@ class PackageSubscriber implements EventSubscriberInterface
         }
 
         $this->entityManager->persist($config);
+    }
+
+    /**
+     * @param PackageEvent $event
+     */
+    public function onDeletePackage(PackageEvent $event)
+    {
+        $config = $this->entityManager->getRepository('Terramar\Packages\Plugin\GitLab\PackageConfiguration')
+            ->findOneBy(['package' => $event->getPackage()]);
+
+        if ($config) {
+            $this->entityManager->remove($config);
+        }
     }
 
     /**

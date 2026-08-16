@@ -126,6 +126,24 @@ class RemoteController
         return new RedirectResponse($app->get('router.url_generator')->generate('manage_remotes'));
     }
 
+    public function deleteAction(Application $app, $id)
+    {
+        /** @var \Doctrine\ORM\EntityManager $entityManager */
+        $entityManager = $app->get('doctrine.orm.entity_manager');
+        $remote = $entityManager->getRepository('Terramar\Packages\Entity\Remote')->find($id);
+        if (!$remote) {
+            throw new NotFoundHttpException('Unable to locate Remote');
+        }
+
+        /** @var \Terramar\Packages\Helper\DeleteHelper $helper */
+        $helper = $app->get('packages.helper.delete');
+        $helper->deleteRemote($remote);
+
+        $entityManager->flush();
+
+        return new RedirectResponse($app->get('router.url_generator')->generate('manage_remotes'));
+    }
+
     public function syncAction(Application $app, Request $request, $id)
     {
         /** @var \Doctrine\ORM\EntityManager $entityManager */

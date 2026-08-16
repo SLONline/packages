@@ -48,6 +48,7 @@ class EventSubscriber implements EventSubscriberInterface
         return [
             Events::PACKAGE_UPDATE => ['onUpdatePackage', 0],
             Events::PACKAGE_CREATE => ['onCreatePackage', 0],
+            Events::PACKAGE_DELETE => ['onDeletePackage', 0],
         ];
     }
 
@@ -84,5 +85,26 @@ class EventSubscriber implements EventSubscriberInterface
         }
 
         $this->entityManager->persist($config);
+    }
+
+    /**
+     * @param PackageEvent $event
+     */
+    public function onDeletePackage(PackageEvent $event)
+    {
+        $config = $this->entityManager->getRepository('Terramar\Packages\Plugin\Satis\PackageConfiguration')
+            ->findOneBy(['package' => $event->getPackage()]);
+
+        if (!$config) {
+            return;
+        }
+
+        $this->entityManager->remove($config);
+
+        // The package is gone from the configuration, so the whole repository
+        // has to be rebuilt for it to disappear from packages.json as well.
+        if ($config->isEnabled()) {
+            $this->resqueHelper->enqueueOnce('default', 'Terramar\Packages\Plugin\Satis\BuildJob');
+        }
     }
 }

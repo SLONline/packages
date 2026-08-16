@@ -79,6 +79,10 @@ class PackagesExtension extends Extension implements CompilerAwareExtensionInter
 
         $container->register('packages.helper.resque', 'Terramar\Packages\Helper\ResqueHelper');
 
+        $container->register('packages.helper.delete', 'Terramar\Packages\Helper\DeleteHelper')
+            ->addArgument(new Reference('doctrine.orm.entity_manager'))
+            ->addArgument(new Reference('event_dispatcher'));
+
         $container->setParameter('packages.resque.host', $config['resque']['host']);
         $container->setParameter('packages.resque.port', $config['resque']['port']);
         $container->setParameter('packages.resque.database', $config['resque']['database']);

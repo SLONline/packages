@@ -27,9 +27,12 @@ class PackageController
         /** @var \Doctrine\ORM\EntityManager $entityManager */
         $entityManager = $app->get('doctrine.orm.entity_manager');
 
+        // Packages of disabled remotes are listed as well, so that they can be
+        // edited or removed once the remote is switched off.
         $packages = $entityManager->getRepository('Terramar\Packages\Entity\Package')
             ->createQueryBuilder('p')
-            ->join('p.remote', 'r', 'WITH', 'r.enabled = true')
+            ->select('p', 'r')
+            ->join('p.remote', 'r')
             ->getQuery()->getResult();
 
         return new Response($app->get('templating')->render('Package/index.html.twig', [
@@ -58,7 +61,9 @@ class PackageController
 
     protected function getRemotes(EntityManager $entityManager)
     {
-        return $entityManager->getRepository('Terramar\Packages\Entity\Remote')->findBy(['enabled' => true]);
+        // Disabled remotes included, otherwise the (read-only) remote of a
+        // package belonging to one would show up as unset.
+        return $entityManager->getRepository('Terramar\Packages\Entity\Remote')->findAll();
     }
 
     public function updateAction(Application $app, Request $request, $id)
@@ -94,6 +99,25 @@ class PackageController
         ]));
 
         $entityManager->persist($package);
+        $entityManager->flush();
+
+        return new RedirectResponse($app->get('router.url_generator')->generate('manage_packages'));
+    }
+
+    public function deleteAction(Application $app, $id)
+    {
+        /** @var EntityManager $entityManager */
+        $entityManager = $app->get('doctrine.orm.entity_manager');
+        /** @var Package $package */
+        $package = $entityManager->getRepository('Terramar\Packages\Entity\Package')->find($id);
+        if (!$package) {
+            throw new NotFoundHttpException('Unable to locate Package');
+        }
+
+        /** @var \Terramar\Packages\Helper\DeleteHelper $helper */
+        $helper = $app->get('packages.helper.delete');
+        $helper->deletePackage($package);
+
         $entityManager->flush();
 
         return new RedirectResponse($app->get('router.url_generator')->generate('manage_packages'));

@@ -48,6 +48,7 @@ class EventSubscriber implements EventSubscriberInterface
     {
         return [
             Events::PACKAGE_CREATE             => ['onCreatePackage', 0],
+            Events::PACKAGE_DELETE             => ['onDeletePackage', 0],
             CloneProjectEvents::PACKAGE_CLONED => ['onClonePackage', 0],
         ];
     }
@@ -88,5 +89,18 @@ class EventSubscriber implements EventSubscriberInterface
         }
 
         $this->entityManager->persist($config);
+    }
+
+    /**
+     * @param PackageEvent $event
+     */
+    public function onDeletePackage(PackageEvent $event)
+    {
+        $config = $this->entityManager->getRepository('Terramar\Packages\Plugin\Sami\PackageConfiguration')
+            ->findOneBy(['package' => $event->getPackage()]);
+
+        if ($config) {
+            $this->entityManager->remove($config);
+        }
     }
 }

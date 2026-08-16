@@ -37,6 +37,14 @@ final class Events
     const PACKAGE_DISABLE = 'package.disable';
 
     /**
+     * Dispatched before a package is removed from the database.
+     *
+     * Plugins must remove any state they keep for the package, otherwise the
+     * package row cannot be deleted.
+     */
+    const PACKAGE_DELETE = 'package.delete';
+
+    /**
      * Dispatched when a remote is enabled.
      */
     const REMOTE_ENABLE = 'remote.enable';
@@ -45,4 +53,12 @@ final class Events
      * Dispatched when a remote is disabled.
      */
     const REMOTE_DISABLE = 'remote.disable';
+
+    /**
+     * Dispatched before a remote is removed from the database.
+     *
+     * Plugins must remove any state they keep for the remote, otherwise the
+     * remote row cannot be deleted.
+     */
+    const REMOTE_DELETE = 'remote.delete';
 }
