@@ -64,19 +64,26 @@ class BuildCommand extends BaseCommand implements ContainerAwareInterface
             throw new \RuntimeException('Unable to lock the Satis build');
         }
 
+        $configFile = null;
         if (!$input->getArgument('file')) {
             $configHelper = $this->container->get('packages.plugin.satis.config_helper');
             $configFile = $configHelper->generateConfiguration();
             $input->setArgument('file', $configFile);
         }
 
-        $input->setOption('skip-errors', true);
+        try {
+            $input->setOption('skip-errors', true);
 
-        $app = $this->getApplication();
-        if ($app instanceof Application) {
-            $this->setIO($app->getIO());
+            $app = $this->getApplication();
+            if ($app instanceof Application) {
+                $this->setIO($app->getIO());
+            }
+
+            return parent::execute($input, $output);
+        } finally {
+            if ($configFile !== null) {
+                unlink($configFile);
+            }
         }
-
-        return parent::execute($input, $output);
     }
 }

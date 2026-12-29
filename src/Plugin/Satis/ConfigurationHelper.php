@@ -67,6 +67,16 @@ class ConfigurationHelper
         $this->config = $config;
     }
 
+    /**
+     * Writes the Satis configuration to a temporary file readable only by its owner.
+     *
+     * The file contains the access tokens of the remotes: the caller deletes it after use
+     * and its content must not be printed.
+     *
+     * @param array $options
+     *
+     * @return string The path of the file
+     */
     public function generateConfiguration(array $options = [])
     {
         $data = array_merge($options, [
@@ -146,9 +156,9 @@ class ConfigurationHelper
 
         $filename = tempnam($this->cacheDir . '/satis', 'satis_');
 
-        $this->filesystem->dumpFile($filename, json_encode($data, JSON_PRETTY_PRINT));
-
-        echo json_encode($data, JSON_PRETTY_PRINT) . "\n";
+        if (file_put_contents($filename, json_encode($data, JSON_PRETTY_PRINT)) === false) {
+            throw new \RuntimeException('Unable to write the Satis configuration ' . $filename);
+        }
 
         return $filename;
     }

@@ -49,26 +49,31 @@ class UpdateCommand extends ContainerAwareCommand
 
         $configHelper = $this->container->get('packages.plugin.satis.config_helper');
         $configFile = $configHelper->generateConfiguration();
-        $skipErrors = (bool)$input->getOption('skip-errors');
 
-        $data = json_decode(file_get_contents($configFile), true);
+        try {
+            $skipErrors = (bool)$input->getOption('skip-errors');
 
-        foreach ($data['repositories'] as $repository) {
-            $output->writeln(sprintf('Found repository: <comment>%s</comment>', $repository['url']));
-        }
+            $data = json_decode(file_get_contents($configFile), true);
 
-        $output->writeln([
-            '<info>satis.json updated successfully.</info>',
-        ]);
+            foreach ($data['repositories'] as $repository) {
+                $output->writeln(sprintf('Found repository: <comment>%s</comment>', $repository['url']));
+            }
 
-        $output->writeln([
-            sprintf('<info>Found </info>%s<info> repositories.</info>', count($data['repositories'])),
-        ]);
+            $output->writeln([
+                '<info>satis.json updated successfully.</info>',
+            ]);
 
-        if ($input->getOption('build')) {
-            $command = $this->getApplication()->find('satis:build');
-            $input = new ArrayInput(['file' => $configFile, '--skip-errors' => $skipErrors]);
-            $command->run($input, $output);
+            $output->writeln([
+                sprintf('<info>Found </info>%s<info> repositories.</info>', count($data['repositories'])),
+            ]);
+
+            if ($input->getOption('build')) {
+                $command = $this->getApplication()->find('satis:build');
+                $input = new ArrayInput(['file' => $configFile, '--skip-errors' => $skipErrors]);
+                $command->run($input, $output);
+            }
+        } finally {
+            unlink($configFile);
         }
     }
 }
