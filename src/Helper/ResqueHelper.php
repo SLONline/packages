@@ -55,7 +55,7 @@ class ResqueHelper
     }
 
     /**
-     * Enqueue a job, but only if it is not already in the queue.
+     * Enqueue a job, but only if the same job with the same arguments is not already in the queue.
      *
      * @param string $queue
      * @param string $class
@@ -67,7 +67,7 @@ class ResqueHelper
     public function enqueueOnce($queue, $class, $args = null, $trackStatus = false)
     {
         foreach ($this->getJobs($queue) as $job) {
-            if ($job->payload['class'] === $class) {
+            if ($job->payload['class'] === $class && $job->payload['args'] == [$args]) {
                 return $job->payload['id'];
             }
         }

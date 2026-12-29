@@ -32,6 +32,7 @@ class BuildJob extends ContainerAwareJob
 
         $builder->setEnv('HOME', $this->getContainer()->getParameter('app.root_dir'));
         $builder->setPrefix($finder->find());
+        $builder->setWorkingDirectory($this->getContainer()->getParameter('app.root_dir'));
         $builder->setTimeout(null);
 
         echo $builder->getProcess()->getCommandLine() . "\n";
@@ -40,5 +41,9 @@ class BuildJob extends ContainerAwareJob
         $process->run(function ($type, $message) {
             echo $message;
         });
+
+        if (!$process->isSuccessful()) {
+            throw new \RuntimeException('satis:build failed with exit code ' . $process->getExitCode());
+        }
     }
 }

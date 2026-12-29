@@ -20,6 +20,9 @@ use Terramar\Packages\Console\Application;
 
 /**
  * Wraps Satis build command.
+ *
+ * Builds are serialised with a lock: every build rewrites the whole packages.json from
+ * what it read earlier, so parallel builds could discard each other's versions.
  */
 class BuildCommand extends BaseCommand implements ContainerAwareInterface
 {
@@ -56,6 +59,11 @@ class BuildCommand extends BaseCommand implements ContainerAwareInterface
      */
     protected function execute(InputInterface $input, OutputInterface $output)
     {
+        $lock = fopen(__FILE__, 'r');
+        if ($lock === false || !flock($lock, LOCK_EX)) {
+            throw new \RuntimeException('Unable to lock the Satis build');
+        }
+
         if (!$input->getArgument('file')) {
             $configHelper = $this->container->get('packages.plugin.satis.config_helper');
             $configFile = $configHelper->generateConfiguration();
@@ -69,6 +77,6 @@ class BuildCommand extends BaseCommand implements ContainerAwareInterface
             $this->setIO($app->getIO());
         }
 
-        parent::execute($input, $output);
+        return parent::execute($input, $output);
     }
 }
